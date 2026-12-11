@@ -15,6 +15,7 @@
                 instance="SorterConfigurable"
                 id="ChangelistConfigurable"
                 displayName="Changelist Sorter"/>
+        <notificationGroup id="Better-Changelist" displayType="BALLOON"/>
     </extensions>
     <actions>
         <action id="SortUnityChangesAction"
@@ -24,6 +25,19 @@
             <keyboard-shortcut keymap="$default" first-keystroke="alt S"/>
             <add-to-group group-id="VcsGlobalGroup" anchor="last"/>
             <add-to-group group-id="ChangesViewPopupMenu" anchor="last"/>
+        </action>
+        <action id="RemoveUnityNoiseAction"
+                class="UnityNoiseAction"
+                text="Remove Unity Noise..."
+                description="Classifies Git changes into Unity re-serialization noise and real work, then reverts or deletes the checked files">
+            <add-to-group group-id="VcsGlobalGroup" anchor="last"/>
+            <add-to-group group-id="ChangesViewPopupMenu" anchor="last"/>
+        </action>
+        <action id="GitIgnoreExplorerAction"
+                class="IgnoreExplorerAction"
+                text="Git Ignore / Exclude Explorer..."
+                description="Shows .gitignore files, .git/info/exclude, skip-worktree / assume-unchanged files and tracked files that match ignore rules">
+            <add-to-group group-id="VcsGlobalGroup" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>

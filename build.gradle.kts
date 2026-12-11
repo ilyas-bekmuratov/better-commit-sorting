@@ -182,6 +182,10 @@ tasks {
     test {
         dependsOn("installNoOpCoroutinesAgent")
     }
+
+    buildSearchableOptions {
+        dependsOn("installNoOpCoroutinesAgent")
+    }
 }
 
 intellijPlatformTesting {

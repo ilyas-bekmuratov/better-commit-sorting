@@ -22,11 +22,15 @@ Gradle wrapper uses version 9.3.1. JVM toolchain targets JDK 8 (runtime) and JDK
 
 ## Architecture
 
-Three source files implement the entire plugin:
+Source files:
 
 - **`SortChangelistAction`** — The `AnAction` entry point. Reads all VCS changes, applies sorting rules from state, handles `.meta` grouping and ScriptableObject detection, then moves changes into named changelists via `ChangeListManager`.
 - **`ChangelistSorterState`** — Project-level `PersistentStateComponent` storing sorting rules (category→extensions map) and the `groupMetaFiles` toggle. Persisted to `ChangelistSorterSettings.xml`.
 - **`SorterConfigurable`** — Settings UI under Tools. Editable table of rules + meta-grouping checkbox, wired to the state component.
+
+- **`UnityNoiseAction` / `UnityNoiseDialog` / `UnityNoiseService`** — Remove Unity Noise: runs `git status` + `git diff -U0 HEAD`, classifies with `NoiseClassifier` (pure, unit-tested) using rules from `src/main/resources/unity-noise-rules.json` or the user file in `ChangelistSorterState.noiseRulesFile` (`NoiseRules`), shows a checkbox table, reverts/deletes only after confirmation.
+- **`IgnoreExplorerAction` / `IgnoreExplorerDialog` / `IgnoreExplorerService`** — Git ignore/exclude explorer; `IgnoreFiles` holds the pure file-editing helpers.
+- **`GitCli` / `GitParsing`** — git CLI runner (git on PATH) and parsers for porcelain status, diff, ls-files -v and check-ignore output.
 
 All source files are in the default package under `src/main/kotlin/`. No package prefix is used for production code.
 

@@ -13,6 +13,8 @@
 * **ScriptableObject Detection:** Deep-scans `.asset` files to detect if they are ScriptableObjects (by checking for `MonoBehaviour:`) and isolates them into their own changelist for safer reviews.
 * **Fully Customizable:** Don't like the default categories? Use the built-in settings panel to add, remove, or modify sorting rules and extensions to fit your exact workflow.
 * **Catch-All:** Any files that don't match your rules are safely placed in an "Other Changes" changelist, ensuring nothing slips through the cracks.
+* **Remove Unity Noise:** VCS menu > *Remove Unity Noise...* reads `git diff -U0` and sorts every change into noise (re-serialized materials and prefabs, growing TMP font atlases, importer-only `.meta` changes, Unity-extracted `.fbm` textures and legacy FBX materials) or real work, and flags `.meta` files whose GUID was regenerated in red. Noise is pre-checked; nothing is reverted or deleted until you confirm. Rules live in a JSON file you can edit without rebuilding (Settings > Tools > Changelist Sorter).
+* **Git Ignore / Exclude Explorer:** VCS menu > *Git Ignore / Exclude Explorer...* lists `.gitignore` files, the local `.git/info/exclude`, skip-worktree / assume-unchanged files and tracked files that an ignore rule matches; add or remove patterns and set or clear skip-worktree from one place.
 
 **How to use:**
 Simply open your Commit tool window and press <kbd>Alt</kbd> + <kbd>S</kbd> (or find "Sort Changelists" in the VCS actions menu) to instantly organize your working tree.

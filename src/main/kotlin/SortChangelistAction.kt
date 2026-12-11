@@ -3,13 +3,9 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.Task
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.FilePath
-import com.intellij.openapi.vcs.ProjectLevelVcsManager
-import com.intellij.openapi.vcs.VcsException
 import com.intellij.openapi.vcs.changes.Change
 import com.intellij.openapi.vcs.changes.ChangeListManager
-import com.intellij.openapi.vcs.rollback.RollbackProgressListener
 import com.intellij.openapi.vfs.LocalFileSystem
 import java.util.stream.Collectors
 
@@ -22,15 +18,7 @@ class SortChangelistAction : AnAction("Sort Changes") {
                 val changeListManager = ChangeListManager.getInstance(project)
                 val state = ChangelistSorterState.getInstance(project)
 
-                val allChanges = changeListManager.allChanges.toList()
-
-                val changesToSort = if (state.ignoreEmptyFolderMetas) {
-                    val (folderMetas, rest) = allChanges.partition { isFolderMetaChange(it) }
-                    if (folderMetas.isNotEmpty()) unstageAddedFolderMetaChanges(project, folderMetas)
-                    rest
-                } else {
-                    allChanges
-                }
+                val changesToSort = changeListManager.allChanges.toList()
 
                 // O(N) path→change index — replaces O(N²) firstOrNull scan per .meta
                 val changeByPath = buildChangeByPath(changesToSort)
@@ -236,34 +224,6 @@ class SortChangelistAction : AnAction("Sort Changes") {
         }
 
         return Pair(unityClass, null)
-    }
-
-    private fun isFolderMetaChange(change: Change): Boolean {
-        val filePath = change.afterRevision?.file ?: change.beforeRevision?.file ?: return false
-        if (!filePath.name.endsWith(".meta", ignoreCase = true)) return false
-
-        val pathWithoutMeta = filePath.path.removeSuffix(".meta")
-        val vFile = LocalFileSystem.getInstance().findFileByPath(pathWithoutMeta)
-        if (vFile != null && vFile.isDirectory) {
-            return vFile.children.isEmpty()
-        }
-
-        // Folder was deleted — check content of the before-revision for the Unity folder marker
-        val content = try { change.beforeRevision?.content } catch (e: Exception) { null }
-        return content?.contains("folderAsset: yes") == true
-    }
-
-    private fun unstageAddedFolderMetaChanges(project: Project, changes: List<Change>) {
-        val addedOnly = changes.filter { it.beforeRevision == null }
-        if (addedOnly.isEmpty()) return
-        val vcsManager = ProjectLevelVcsManager.getInstance(project)
-        val byVcs = addedOnly.groupBy { change ->
-            val fp = change.afterRevision?.file ?: change.beforeRevision?.file
-            fp?.let { vcsManager.getVcsFor(it) }
-        }
-        for ((vcs, vcsChanges) in byVcs) {
-            vcs?.rollbackEnvironment?.rollbackChanges(vcsChanges, mutableListOf<VcsException>(), RollbackProgressListener.EMPTY)
-        }
     }
 
     private fun removeEmptyChangelists(changeListManager: ChangeListManager) {

@@ -32,7 +32,6 @@ class PresetData {
     var sortScriptableObjectsByClass: Boolean = false
     var removeUnusedChangelists: Boolean = false
     var sortUnityAssets: Boolean = true
-    var ignoreEmptyFolderMetas: Boolean = false
 }
 
 @Tag("namedPreset")
@@ -52,7 +51,7 @@ class ChangelistSorterState : PersistentStateComponent<ChangelistSorterState> {
     var sortScriptableObjectsByClass: Boolean = false
     var removeUnusedChangelists: Boolean = false
     var sortUnityAssets: Boolean = true
-    var ignoreEmptyFolderMetas: Boolean = false
+    var noiseRulesFile: String = ""
 
     @XCollection(style = XCollection.Style.v2)
     var sortingRules: MutableList<SortingRule> = mutableListOf(

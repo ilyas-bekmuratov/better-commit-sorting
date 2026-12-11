@@ -3,6 +3,7 @@ import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
+import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.openapi.vcs.changes.ChangeListManager
 import com.intellij.ui.ToolbarDecorator
 import com.intellij.ui.table.JBTable
@@ -31,7 +32,7 @@ class SorterConfigurable(private val project: Project) : Configurable {
     private lateinit var sortSOByClassCheckBox: JCheckBox
     private lateinit var removeUnusedChangelistsCheckBox: JCheckBox
     private lateinit var sortUnityAssetsCheckBox: JCheckBox
-    private lateinit var ignoreEmptyFolderMetasCheckBox: JCheckBox
+    private lateinit var noiseRulesField: TextFieldWithBrowseButton
     private lateinit var presetComboBox: JComboBox<String>
 
     override fun getDisplayName(): String = "Changelist Sorter"
@@ -132,7 +133,10 @@ class SorterConfigurable(private val project: Project) : Configurable {
         sortSOByClassCheckBox = JCheckBox("Sort ScriptableObjects by class type")
         removeUnusedChangelistsCheckBox = JCheckBox("Remove empty changelists after sorting")
         sortUnityAssetsCheckBox = JCheckBox("Sort Unity Assets (inspect .asset file content)")
-        ignoreEmptyFolderMetasCheckBox = JCheckBox("Unstage added meta files for empty folders")
+        noiseRulesField = TextFieldWithBrowseButton()
+        noiseRulesField.addBrowseFolderListener(project, FileChooserDescriptorFactory.createSingleFileDescriptor("json")
+            .withTitle("Unity Noise Rules File")
+            .withDescription("JSON rules for Remove Unity Noise. Leave empty to use the bundled defaults."))
 
         val checkboxPanel = JPanel()
         checkboxPanel.layout = BoxLayout(checkboxPanel, BoxLayout.Y_AXIS)
@@ -140,7 +144,11 @@ class SorterConfigurable(private val project: Project) : Configurable {
         checkboxPanel.add(sortSOByClassCheckBox)
         checkboxPanel.add(removeUnusedChangelistsCheckBox)
         checkboxPanel.add(sortUnityAssetsCheckBox)
-        checkboxPanel.add(ignoreEmptyFolderMetasCheckBox)
+        val rulesRow = JPanel(BorderLayout(6, 0))
+        rulesRow.add(JLabel("Unity noise rules file (empty = bundled defaults):"), BorderLayout.WEST)
+        rulesRow.add(noiseRulesField, BorderLayout.CENTER)
+        rulesRow.alignmentX = 0f
+        checkboxPanel.add(rulesRow)
 
         val tablesPanel = JPanel()
         tablesPanel.layout = BoxLayout(tablesPanel, BoxLayout.Y_AXIS)
@@ -256,7 +264,6 @@ class SorterConfigurable(private val project: Project) : Configurable {
         data.sortScriptableObjectsByClass = sortSOByClassCheckBox.isSelected
         data.removeUnusedChangelists = removeUnusedChangelistsCheckBox.isSelected
         data.sortUnityAssets = sortUnityAssetsCheckBox.isSelected
-        data.ignoreEmptyFolderMetas = ignoreEmptyFolderMetasCheckBox.isSelected
         for (i in 0 until unifiedTableModel.rowCount) {
             data.sortingRules.add(SortingRule().apply {
                 enabled        = unifiedTableModel.getValueAt(i, 0) as Boolean
@@ -280,7 +287,6 @@ class SorterConfigurable(private val project: Project) : Configurable {
         sortSOByClassCheckBox.isSelected = preset.sortScriptableObjectsByClass
         removeUnusedChangelistsCheckBox.isSelected = preset.removeUnusedChangelists
         sortUnityAssetsCheckBox.isSelected = preset.sortUnityAssets
-        ignoreEmptyFolderMetasCheckBox.isSelected = preset.ignoreEmptyFolderMetas
         unifiedTableModel.rowCount = 0
         for (rule in preset.sortingRules) {
             unifiedTableModel.addRow(arrayOf<Any>(rule.enabled, rule.changelistName, rule.matchType, rule.pattern))
@@ -296,7 +302,7 @@ class SorterConfigurable(private val project: Project) : Configurable {
         sortSOByClassCheckBox.isSelected = false
         removeUnusedChangelistsCheckBox.isSelected = false
         sortUnityAssetsCheckBox.isSelected = true
-        ignoreEmptyFolderMetasCheckBox.isSelected = false
+        noiseRulesField.text = ""
 
         unifiedTableModel.rowCount = 0
         listOf(
@@ -327,7 +333,7 @@ class SorterConfigurable(private val project: Project) : Configurable {
         if (state.sortScriptableObjectsByClass != sortSOByClassCheckBox.isSelected) return true
         if (state.removeUnusedChangelists != removeUnusedChangelistsCheckBox.isSelected) return true
         if (state.sortUnityAssets != sortUnityAssetsCheckBox.isSelected) return true
-        if (state.ignoreEmptyFolderMetas != ignoreEmptyFolderMetasCheckBox.isSelected) return true
+        if (state.noiseRulesFile != noiseRulesField.text.trim()) return true
 
         if (state.sortingRules.size != unifiedTableModel.rowCount) return true
         for (i in 0 until unifiedTableModel.rowCount) {
@@ -355,7 +361,7 @@ class SorterConfigurable(private val project: Project) : Configurable {
         state.sortScriptableObjectsByClass = sortSOByClassCheckBox.isSelected
         state.removeUnusedChangelists = removeUnusedChangelistsCheckBox.isSelected
         state.sortUnityAssets = sortUnityAssetsCheckBox.isSelected
-        state.ignoreEmptyFolderMetas = ignoreEmptyFolderMetasCheckBox.isSelected
+        state.noiseRulesFile = noiseRulesField.text.trim()
 
         state.sortingRules.clear()
         for (i in 0 until unifiedTableModel.rowCount) {
@@ -383,7 +389,7 @@ class SorterConfigurable(private val project: Project) : Configurable {
         sortSOByClassCheckBox.isSelected = state.sortScriptableObjectsByClass
         removeUnusedChangelistsCheckBox.isSelected = state.removeUnusedChangelists
         sortUnityAssetsCheckBox.isSelected = state.sortUnityAssets
-        ignoreEmptyFolderMetasCheckBox.isSelected = state.ignoreEmptyFolderMetas
+        noiseRulesField.text = state.noiseRulesFile
 
         unifiedTableModel.rowCount = 0
         for (rule in state.sortingRules) {
