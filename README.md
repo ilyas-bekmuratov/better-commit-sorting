@@ -19,7 +19,48 @@
 **How to use:**
 Simply open your Commit tool window and press <kbd>Alt</kbd> + <kbd>S</kbd> (or find "Sort Changelists" in the VCS actions menu) to instantly organize your working tree.
 
+**Custom noise rules:** In *Remove Unity Noise...*, click *Edit Rules...* > *Save Copy...*. The plugin saves its bundled rules to a JSON file and opens it in the editor; edit it, save, and press *Rescan*. To switch between rule sets, pick a different file under Settings > Tools > Changelist Sorter > *Unity noise rules file*. Clear that field to go back to the bundled rules.
+
 <!-- Plugin description end -->
+
+## Unity noise rules
+
+The bundled rules (`src/main/resources/unity-noise-rules.json`) are a starting point. To change them:
+
+1. VCS menu > *Remove Unity Noise...* > *Edit Rules...* > *Save Copy...* and pick where to save, e.g. `unity-noise-rules.json` in the repo or next to it.
+2. The copy opens in the editor and the plugin now reads rules from it for this project. Edit, save, press *Rescan*.
+3. To keep several rule sets (one per project, or a strict and a loose one), save more copies and switch between them in Settings > Tools > Changelist Sorter > *Unity noise rules file*. An empty field means the bundled rules.
+
+Rules are tried top to bottom; the first rule that matches a file decides its verdict. Files that no rule matches count as real work. Each rule:
+
+```json
+{
+  "id": "prefab-reserialized",
+  "kind": "noise",
+  "description": "Shown in the dialog as the reason",
+  "status": ["modified"],
+  "paths": ["**/*.prefab"],
+  "allowReorder": true,
+  "allowed": ["^\\s*m_Antialiasing: \\d+\\s*$"]
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `kind` | `noise` (pre-checked for revert/delete), `danger` (shown in red, pre-checked) or `keep` (real work, never pre-checked). Default `noise`. |
+| `status` | Any of `modified`, `added`, `deleted`, `untracked`. Default `modified`. |
+| `paths` | Globs on the repo-relative path, case-insensitive. `**` = any folders, `{a,b}` = either. Required. |
+| `forbid` | Regexes; no changed line may match. |
+| `whitespaceOnly` | `true`: the change only re-wraps lines or changes whitespace / line endings. |
+| `allowReorder` | `true`: a line removed and added back unchanged (moved) is ignored. |
+| `requireAny` | Regexes; at least one changed line must match. |
+| `allowed` | Regexes; every changed line (removed or added) must match one. |
+| `allowedAdded` | Extra regexes that only added lines may match. |
+| `check` | File-system check for untracked files: `fbmFolder`, `legacyFbxMaterial` or `emptyFolderMeta`. |
+
+Content checks run against `git diff -U0 HEAD`, so regexes see single changed lines without the leading `+`/`-`. In JSON, backslashes are doubled (`\\s`). If the file has an error, the plugin names the rule that is wrong and why.
+
+To start a new kind of cleanup, copy a similar rule, give it a new `id`, change `paths` and the line patterns, and put it above any broader rule that would match the same files first.
 
 ## Installation
 
