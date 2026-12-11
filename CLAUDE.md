@@ -18,7 +18,7 @@ Key behavior: Triggered via `Alt+S`, it categorizes VCS changes by extension rul
 ./gradlew verifyPlugin       # Verify plugin compatibility
 ```
 
-Gradle wrapper uses version 9.3.1. JVM toolchain targets JDK 8 (runtime) and JDK 21 (build). Kotlin 2.3.x.
+Gradle wrapper uses version 9.3.1. JVM toolchain is JDK 21 (required by IntelliJ Platform 2025.x); set `JAVA_HOME` to a JDK 21 to run Gradle. Kotlin 2.3.x.
 
 ## Architecture
 

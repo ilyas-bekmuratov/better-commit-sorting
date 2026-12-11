@@ -55,8 +55,8 @@ class SorterConfigurable(private val project: Project) : Configurable {
             .setAddAction {
                 val existingLists = ChangeListManager.getInstance(project).changeLists.map { it.name }
                 val listOptions = (existingLists + "New Changelist...").toTypedArray()
-                val listIndex = Messages.showChooseDialog(
-                    "Select changelist:", "Add Sorting Rule", listOptions, listOptions.first(), null
+                val listIndex = ChoiceDialog.choose(
+                    project, "Add Sorting Rule", "Select changelist:", listOptions, listOptions.first()
                 )
                 if (listIndex < 0) return@setAddAction
                 val changelistName = if (listIndex == listOptions.lastIndex) {
@@ -67,8 +67,8 @@ class SorterConfigurable(private val project: Project) : Configurable {
                 }
 
                 val typeOptions = arrayOf("EXTENSION", "REGEX", "EXACT", "DIRECTORY")
-                val typeIndex = Messages.showChooseDialog(
-                    "Select match type:", "Add Sorting Rule", typeOptions, "EXTENSION", null
+                val typeIndex = ChoiceDialog.choose(
+                    project, "Add Sorting Rule", "Select match type:", typeOptions, "EXTENSION"
                 )
                 if (typeIndex < 0) return@setAddAction
                 val matchType = typeOptions[typeIndex]

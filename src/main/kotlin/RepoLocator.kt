@@ -26,7 +26,7 @@ object RepoLocator {
             1 -> candidates.first()
             else -> {
                 val options = candidates.map { it.path }.toTypedArray()
-                val index = Messages.showChooseDialog(project, "Choose the repository:", title, null, options, options.first())
+                val index = ChoiceDialog.choose(project, title, "Choose the repository:", options, options.first())
                 if (index < 0) null else candidates[index]
             }
         }
